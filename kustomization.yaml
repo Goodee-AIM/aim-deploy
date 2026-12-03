@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - k8s/mysql-k8s.yaml
+  - k8s/mlflow-k8s.yaml
+  - k8s/serving-k8s.yaml
+  - k8s/backend-storage.yaml
+  - k8s/backend-k8s.yaml
+  - k8s/frontend-k8s.yaml
+
+configMapGenerator:
+  - name: frontend-nginx
+    files:
+      - default.conf=config/default.conf
+  - name: mysql-init-schema
+    files:
+      - 01-schema.sql=sql/init.sql
+
+generatorOptions:
+  disableNameSuffixHash: true

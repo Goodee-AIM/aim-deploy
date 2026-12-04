@@ -33,6 +33,12 @@ spec:
             - secretRef:
                 name: backend-env
           env:
+            - name: AUTO_PREDICTION_ORIGIN
+              value: https://main.lab.terminal-lab.kr
+            - name: PREDICTION_BROWSER_ORIGIN
+              value: https://main.lab.terminal-lab.kr
+            - name: CORS_ORIGINS
+              value: https://main.lab.terminal-lab.kr
             - name: DB_HOST
               value: mysql
             - name: DB_PORT

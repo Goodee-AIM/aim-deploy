@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: aim-registry.lab.terminal-lab.kr/aim/frontend:jenkins-12
+          image: aim-registry.lab.terminal-lab.kr/aim/frontend:jenkins-13
           imagePullPolicy: Always
           ports:
             - containerPort: 443

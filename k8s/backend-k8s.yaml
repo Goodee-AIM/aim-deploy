@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: aim-registry.lab.terminal-lab.kr/aim/backend:jenkins-9
+          image: aim-registry.lab.terminal-lab.kr/aim/backend:jenkins-17
           imagePullPolicy: Always
           envFrom:
             - secretRef:

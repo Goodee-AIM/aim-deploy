@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: mysql
-          image: aim-registry.lab.terminal-lab.kr/aim/database:jenkins-1
+          image: aim-registry.lab.terminal-lab.kr/aim/database:jenkins-9
           imagePullPolicy: Always
           ports:
             - name: mysql

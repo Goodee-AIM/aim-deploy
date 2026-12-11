@@ -44,7 +44,9 @@ spec:
             - name: DB_PORT
               value: "3306"
             - name: DB_SSL_ENABLED
-              value: "0"
+              value: "1"
+            - name: DB_SSL_CA
+              value: "/etc/mysql/certs/ca.pem"
             - name: DB_NAME
               valueFrom:
                 secretKeyRef:
@@ -86,7 +88,13 @@ spec:
           volumeMounts:
             - name: storage
               mountPath: /app/storage
+            - name: mysql-ca
+              mountPath: /etc/mysql/certs
+              readOnly: true
       volumes:
         - name: storage
           persistentVolumeClaim:
             claimName: backend-storage
+        - name: mysql-ca
+          configMap:
+            name: mysql-ca

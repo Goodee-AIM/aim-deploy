@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: kang-zot.lab.terminal-lab.kr/aim/frontend:jenkins-1
+          image: kang-zot.lab.terminal-lab.kr/aim/frontend:jenkins-4
           imagePullPolicy: Always
           ports:
             - containerPort: 443

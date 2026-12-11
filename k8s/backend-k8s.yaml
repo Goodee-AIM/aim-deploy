@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: kang-zot.lab.terminal-lab.kr/aim/backend:jenkins-22
+          image: kang-zot.lab.terminal-lab.kr/aim/backend:jenkins-1
           imagePullPolicy: Always
           envFrom:
             - secretRef:

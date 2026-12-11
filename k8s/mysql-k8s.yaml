@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: mysql
-          image: kang-zot.lab.terminal-lab.kr/aim/database:jenkins-9
+          image: kang-zot.lab.terminal-lab.kr/aim/database:jenkins-1
           imagePullPolicy: Always
           ports:
             - name: mysql

@@ -27,18 +27,18 @@ spec:
     spec:
       containers:
         - name: backend
-          image: aim-registry.lab.terminal-lab.kr/aim/backend:jenkins-22
+          image: kang-zot.lab.terminal-lab.kr/aim/backend:jenkins-22
           imagePullPolicy: Always
           envFrom:
             - secretRef:
                 name: backend-env
           env:
             - name: AUTO_PREDICTION_ORIGIN
-              value: https://main.lab.terminal-lab.kr
+              value: https://localhost:8443
             - name: PREDICTION_BROWSER_ORIGIN
-              value: https://main.lab.terminal-lab.kr
+              value: https://localhost:8443
             - name: CORS_ORIGINS
-              value: https://main.lab.terminal-lab.kr
+              value: https://localhost:8443
             - name: DB_HOST
               value: mysql
             - name: DB_PORT

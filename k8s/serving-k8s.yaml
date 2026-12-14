@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: serving
-          image: aim-registry.lab.terminal-lab.kr/aim/serve:test-21efbf95d213-2
+          image: aim-registry.lab.terminal-lab.kr/aim/serve:jenkins-28
           imagePullPolicy: Always
           env:
             - name: MLFLOW_TRACKING_URI

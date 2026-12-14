@@ -27,11 +27,15 @@ spec:
     spec:
       containers:
         - name: backend
-          image: aim-registry.lab.terminal-lab.kr/aim/backend:jenkins-26
+          image: aim-registry.lab.terminal-lab.kr/aim/backend:test-21efbf95d213-2
           imagePullPolicy: Always
           envFrom:
             - secretRef:
                 name: backend-env
+            - secretRef:
+                name: minio-main
+            - secretRef:
+                name: monitoring-main-control
           env:
             - name: AUTO_PREDICTION_ORIGIN
               value: https://main.lab.terminal-lab.kr
@@ -61,13 +65,19 @@ spec:
                   name: mysql-secret
                   key: DB_PASSWORD
             - name: STORAGE_BACKEND
-              value: local
+              value: s3
             - name: LOCAL_STORAGE_ROOT
               value: /app/storage
             - name: SERVING_URL
               value: http://cnc-wearpoint-serving:8001
             - name: PREDICTION_MODEL_NAME
-              value: cnc-wearpoint-multitask
+              value: cnc-wearpoint-multitask-onnx-test
+            - name: PREDICTION_API_ENABLED
+              value: "1"
+            - name: MONITORING_INFERENCE_ENABLED
+              value: "1"
+            - name: MONITORING_ALERT_WORKER_ENABLED
+              value: "0"
           ports:
             - containerPort: 8000
           startupProbe:

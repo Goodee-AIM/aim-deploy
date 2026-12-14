@@ -25,13 +25,15 @@ spec:
     spec:
       containers:
         - name: serving
-          image: aim-registry.lab.terminal-lab.kr/aim/serve:jenkins-22
+          image: aim-registry.lab.terminal-lab.kr/aim/serve:test-21efbf95d213-2
           imagePullPolicy: Always
           env:
             - name: MLFLOW_TRACKING_URI
               value: http://mlflow:5000
             - name: MODEL_NAME
-              value: cnc-wearpoint-multitask
+              value: cnc-wearpoint-multitask-onnx-test
+            - name: MODEL_URI
+              value: models:/cnc-wearpoint-multitask-onnx-test/1
             - name: MODEL_VERSION
               value: "1"
             - name: INFERENCE_BATCH_SIZE

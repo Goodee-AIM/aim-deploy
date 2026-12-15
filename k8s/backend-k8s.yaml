@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: aim-registry.lab.terminal-lab.kr/aim/backend:test-nhn-9d70da469ce7-5
+          image: aim-registry.lab.terminal-lab.kr/aim/backend:test-nhn-bfff73652b64-6
           imagePullPolicy: Always
           envFrom:
             - secretRef:

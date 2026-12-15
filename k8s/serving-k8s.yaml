@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: serving
-          image: aim-registry.lab.terminal-lab.kr/aim/serve:test-nhn-9d70da469ce7-5
+          image: aim-registry.lab.terminal-lab.kr/aim/serve:test-nhn-bfff73652b64-6
           imagePullPolicy: Always
           env:
             - name: MLFLOW_TRACKING_URI

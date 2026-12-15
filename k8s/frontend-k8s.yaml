@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: aim-registry.lab.terminal-lab.kr/aim/frontend:test-nhn-9d70da469ce7-5
+          image: aim-registry.lab.terminal-lab.kr/aim/frontend:test-nhn-bfff73652b64-6
           imagePullPolicy: Always
           ports:
             - containerPort: 443

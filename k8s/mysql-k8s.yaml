@@ -78,7 +78,7 @@ spec:
     - metadata:
         name: mysql-data
       spec:
-        storageClassName: standard
+        storageClassName: nfs-client
         accessModes:
           - ReadWriteOnce
         resources:

@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: mlflow
-          image: aim-registry.lab.terminal-lab.kr/aim/mlflow:test-nhn-6b8dad9c0cb7-4
+          image: aim-registry.lab.terminal-lab.kr/aim/mlflow:test-nhn-9d70da469ce7-5
           imagePullPolicy: Always
           ports:
             - name: http

@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cnc-wearpoint-route
+spec:
+  parentRefs:
+    - name: cnc-wearpoint-gateway
+      namespace: cnc-wearpoint
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: frontend
+          port: 80

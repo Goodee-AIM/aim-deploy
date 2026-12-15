@@ -8,6 +8,7 @@ resources:
   - k8s/backend-storage.yaml
   - k8s/backend-k8s.yaml
   - k8s/frontend-k8s.yaml
+  - k8s/http-route.yaml
 
 configMapGenerator:
   - name: frontend-nginx

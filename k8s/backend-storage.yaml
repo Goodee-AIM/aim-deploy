@@ -3,7 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: backend-storage
 spec:
-  storageClassName: standard
+  storageClassName: nfs-client
   accessModes:
     - ReadWriteOnce
   resources:

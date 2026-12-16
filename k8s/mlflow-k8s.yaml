@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: mlflow
-          image: 10.10.2.12:5000/aim/mlflow:jenkins-9
+          image: 10.10.2.12:5000/aim/mlflow:jenkins-2
           imagePullPolicy: Always
           ports:
             - name: http

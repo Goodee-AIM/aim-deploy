@@ -30,6 +30,9 @@ spec:
         - name: mlflow
           image: 10.10.2.12:5000/aim/mlflow:jenkins-9
           imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: model-storage-credentials
           ports:
             - name: http
               containerPort: 5000

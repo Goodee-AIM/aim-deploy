@@ -39,6 +39,8 @@ spec:
           env:
             - name: AUTO_PREDICTION_ORIGIN
               value: https://main.lab.terminal-lab.kr
+            - name: AUTO_PREDICTION_ENABLED
+              value: "1"
             - name: PREDICTION_BROWSER_ORIGIN
               value: https://main.lab.terminal-lab.kr
             - name: CORS_ORIGINS

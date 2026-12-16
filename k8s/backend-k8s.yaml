@@ -38,13 +38,13 @@ spec:
                 name: monitoring-main-control
           env:
             - name: AUTO_PREDICTION_ORIGIN
-              value: https://main.lab.terminal-lab.kr
+              value: http://localhost:8081
             - name: AUTO_PREDICTION_ENABLED
               value: "1"
             - name: PREDICTION_BROWSER_ORIGIN
-              value: https://main.lab.terminal-lab.kr
+              value: http://localhost:8081
             - name: CORS_ORIGINS
-              value: https://main.lab.terminal-lab.kr
+              value: http://localhost:8081
             - name: DB_HOST
               value: mysql
             - name: DB_PORT

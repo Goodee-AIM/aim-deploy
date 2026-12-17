@@ -1,21 +1,22 @@
+# Envoy → Keycloak 구간 HTTPS. Keycloak 인증서를 keycloak-ca(ca.crt)로 검증
+#
+# [변경 12-17] 현재 클러스터에 적용된 값과 맞춤 (CA: keycloak-ca)
+#   이유: Envoy가 Keycloak(8443)에 HTTPS로 붙을 때 인증서를 믿으려면 CA가 필요. 없으면 연결 실패(503)
+#         Git과 클러스터 값이 다르면 Argo sync 때 덮어써져 로그인이 끊길 수 있어 한 값으로 맞춤
 apiVersion: gateway.networking.k8s.io/v1
 kind: BackendTLSPolicy
-
 metadata:
   name: keycloak-backend-tls
   namespace: security
-
 spec:
   targetRefs:
     - group: ""
       kind: Service
       name: keycloak
       sectionName: https
-
   validation:
-    hostname: keycloak.security.svc.cluster.local
-
-    caCertificateRefs:
+    caCertificateRefs:                # Keycloak 인증서를 검증할 CA
       - group: ""
         kind: ConfigMap
         name: keycloak-ca
+    hostname: keycloak.security.svc.cluster.local

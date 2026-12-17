@@ -1,14 +1,19 @@
 apiVersion: v1
 kind: ConfigMap
+
 metadata:
   name: keycloak-config
-  namespace: auth
+  namespace: security
+
 data:
-  KEYCLOAK_PUBLIC_URL: "https://CHANGE_ME"
-  KEYCLOAK_INTERNAL_URL: "https://keycloak.auth.svc.cluster.local:8443"
+  KEYCLOAK_PUBLIC_URL: "https://aimw.duckdns.org/login"
+
+  KEYCLOAK_INTERNAL_URL: "https://keycloak.security.svc.cluster.local:8443/login"
+
   AIM_FRONTEND_URL: "https://aimw.duckdns.org"
+
   GRAFANA_PUBLIC_URL: "http://grafana.aim.internal"
 
-  KC_DB_URL: "jdbc:mysql://CHANGE_ME:3306/keycloak"
+  KC_DB_URL: "jdbc:mysql://mysql.cnc-wearpoint.svc.cluster.local:3306/keycloak"
 
   KC_PROXY_TRUSTED_ADDRESSES: "CHANGE_ME"

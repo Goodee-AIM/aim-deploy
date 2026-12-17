@@ -2530,7 +2530,13 @@
       }
     ]
   },
-  "internationalizationEnabled": false,
+  "loginTheme": "aim",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "ko",
+    "en"
+  ],
+  "defaultLocale": "ko",
   "authenticationFlows": [
     {
       "id": "bcf4fdb9-9b95-4145-887f-326c4a2be661",

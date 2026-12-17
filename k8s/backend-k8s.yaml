@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: 10.10.2.12:5000/aim/backend:jenkins-14
+          image: 10.10.2.12:5000/aim/backend:jenkins-18
           imagePullPolicy: Always
           envFrom:
             - secretRef:

@@ -36,6 +36,8 @@ spec:
                 name: minio-main
             - secretRef:
                 name: monitoring-main-control
+            - secretRef:
+                name: minio-webhook
           env:
             - name: AUTO_PREDICTION_ORIGIN
               value: "https://aimw.duckdns.org"

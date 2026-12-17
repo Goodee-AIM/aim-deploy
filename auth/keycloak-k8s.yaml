@@ -6,6 +6,9 @@ metadata:
 spec:
   replicas: 1
 
+  strategy:
+    type: Recreate
+
   selector:
     matchLabels:
       app: keycloak
@@ -59,12 +62,6 @@ spec:
             - name: KC_DB_TLS_MODE
               value: verify-server
 
-            - name: KC_DB_TLS_TRUST_STORE_FILE
-              value: "file:///etc/keycloak/db-trust/truststore.p12"
-
-            - name: KC_DB_TLS_TRUST_STORE_TYPE
-              value: PKCS12
-
             - name: KC_HTTP_ENABLED
               value: "false"
 
@@ -81,10 +78,28 @@ spec:
               value: "true"
 
             - name: KC_HTTP_RELATIVE_PATH
-              value: "/login"
+              value: "/keycloak"
 
             - name: KC_HTTP_MANAGEMENT_RELATIVE_PATH
               value: "/"
+
+            - name: KC_TRUSTSTORE_PATHS
+              value: /etc/keycloak/db-trust/ca.pem
+
+            - name: KC_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: username
+
+            - name: KC_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-db
+                  key: password
+
+            - name: KC_DB_POOL_MAX_SIZE
+              value: "20"
 
           resources:
             requests:
@@ -139,8 +154,11 @@ spec:
             secretName: keycloak-tls
 
         - name: db-trust
-          secret:
-            secretName: keycloak-db-trust
+          configMap:
+            name: mysql-ca
+            items:
+              - key: ca.pem
+                path: ca.pem
 ---
 apiVersion: v1
 kind: Service

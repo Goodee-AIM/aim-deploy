@@ -18,11 +18,11 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /login/realms/aim
+            value: /keycloak/realms/aim
 
         - path:
             type: PathPrefix
-            value: /login/resources
+            value: /keycloak/resources
 
       backendRefs:
         - name: keycloak

@@ -6,9 +6,9 @@ metadata:
   namespace: security
 
 data:
-  KEYCLOAK_PUBLIC_URL: "https://aimw.duckdns.org/login"
+  KEYCLOAK_PUBLIC_URL: "https://aimw.duckdns.org/keycloak"
 
-  KEYCLOAK_INTERNAL_URL: "https://keycloak.security.svc.cluster.local:8443/login"
+  KEYCLOAK_INTERNAL_URL: "https://keycloak.security.svc.cluster.local:8443/keycloak"
 
   AIM_FRONTEND_URL: "https://aimw.duckdns.org"
 

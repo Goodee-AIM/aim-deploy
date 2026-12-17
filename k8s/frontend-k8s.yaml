@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: 10.10.2.12:5000/aim/frontend:jenkins-15
+          image: 10.10.2.12:5000/aim/frontend:jenkins-17
           imagePullPolicy: Always
           ports:
             - containerPort: 80

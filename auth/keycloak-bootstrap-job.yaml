@@ -1,0 +1,93 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-bootstrap
+  namespace: auth
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+
+  template:
+    metadata:
+      labels:
+        app: keycloak-bootstrap
+
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: bootstrap
+          image: docker.io/library/python:3.12-slim-bookworm
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - python3
+
+          args:
+            - /scripts/bootstrap-service-accounts.py
+            - --apply
+
+          env:
+            - name: KEYCLOAK_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: keycloak-config
+                  key: KEYCLOAK_INTERNAL_URL
+
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+
+            - name: SSL_CERT_FILE
+              value: /etc/keycloak/ca/ca.crt
+
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-bootstrap-admin
+                  key: KC_BOOTSTRAP_ADMIN_USERNAME
+
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-bootstrap-admin
+                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
+          volumeMounts:
+            - name: bootstrap-script
+              mountPath: /scripts
+              readOnly: true
+
+            - name: keycloak-ca
+              mountPath: /etc/keycloak/ca
+              readOnly: true
+
+      volumes:
+        - name: bootstrap-script
+          configMap:
+            name: keycloak-bootstrap-script
+
+        - name: keycloak-ca
+          configMap:
+            name: keycloak-ca

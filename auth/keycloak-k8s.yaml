@@ -1,0 +1,153 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: auth
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: keycloak
+
+  template:
+    metadata:
+      labels:
+        app: keycloak
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.2
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - start
+            - --import-realm
+
+          ports:
+            - name: https
+              containerPort: 8443
+
+            - name: management
+              containerPort: 9000
+
+          envFrom:
+            - configMapRef:
+                name: keycloak-config
+            - secretRef:
+                name: keycloak-runtime
+            - secretRef:
+                name: keycloak-bootstrap-admin
+                optional: true
+
+          env:
+            - name: KC_HOSTNAME
+              valueFrom:
+                configMapKeyRef:
+                  name: keycloak-config
+                  key: KEYCLOAK_PUBLIC_URL
+
+            - name: KC_HOSTNAME_STRICT
+              value: "true"
+
+            - name: KC_DB
+              value: mysql
+
+            - name: KC_DB_TLS_MODE
+              value: verify-server
+
+            - name: KC_DB_TLS_TRUST_STORE_FILE
+              value: /etc/keycloak/db-trust/truststore.p12
+
+            - name: KC_DB_TLS_TRUST_STORE_TYPE
+              value: PKCS12
+
+            - name: KC_HTTP_ENABLED
+              value: "false"
+
+            - name: KC_PROXY_HEADERS
+              value: xforwarded
+
+            - name: KC_HTTPS_CERTIFICATE_FILE
+              value: /etc/keycloak/tls/tls.crt
+
+            - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+              value: /etc/keycloak/tls/tls.key
+
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+
+          startupProbe:
+            httpGet:
+              path: /health/started
+              port: management
+              scheme: HTTPS
+            periodSeconds: 5
+            failureThreshold: 120
+
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: management
+              scheme: HTTPS
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: management
+              scheme: HTTPS
+            periodSeconds: 10
+
+          volumeMounts:
+            - name: realm-import
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+
+            - name: tls
+              mountPath: /etc/keycloak/tls
+              readOnly: true
+
+            - name: db-trust
+              mountPath: /etc/keycloak/db-trust
+              readOnly: true
+
+      volumes:
+        - name: realm-import
+          configMap:
+            name: keycloak-realm
+
+        - name: tls
+          secret:
+            secretName: keycloak-tls
+
+        - name: db-trust
+          secret:
+            secretName: keycloak-db-trust
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: auth
+spec:
+  type: ClusterIP
+
+  selector:
+    app: keycloak
+
+  ports:
+    - name: https
+      port: 8443
+      targetPort: https

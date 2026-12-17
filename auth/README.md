@@ -1,0 +1,150 @@
+# AIM Keycloak Authentication
+
+## 1. 구성
+
+- Keycloak: 26.8.2
+- Namespace: auth
+- Database: MySQL (공용 인스턴스, 별도 DB 및 계정)
+- Realm: aim
+- Protocol: OpenID Connect
+- Service: ClusterIP (8443)
+- Reverse Proxy: Envoy 연동 예정
+
+## 2. Clients
+
+| Client | 유형 | 역할 |
+|---|---|---|
+| aim-frontend | Public | 사용자 로그인 및 회원가입, PKCE |
+| aim-backend | Confidential | 회원 승인 Admin API |
+| aim-grafana | Confidential | Grafana SSO |
+
+## 3. 회원 승인 및 권한
+
+| Group | Realm Role |
+|---|---|
+| pending-members | aim-pending |
+| approved-users | aim-user |
+| approved-admins | aim-admin |
+
+신규 회원은 pending-members 그룹에 자동으로 등록된다.
+
+관리자는 AIM 관리자 페이지에서 회원을 승인하고,
+일반 사용자 또는 관리자 권한을 부여한다.
+
+승인 서비스 계정은 그룹 기반 권한 부여만 수행하며,
+직접적인 Realm Role 변경 권한은 갖지 않는다.
+
+## 4. Backend API
+
+- GET /api/auth/me
+- GET /api/admin/users/pending
+- POST /api/admin/users/{user_id}/approve
+
+승인 요청 Body:
+
+{"role": "aim-user"}
+
+또는
+
+{"role": "aim-admin"}
+
+모든 인증 요청은 Access Token을 사용한다.
+
+Authorization: Bearer ACCESS_TOKEN
+
+## 5. 운영 환경 사전 준비
+
+다음 리소스는 운영 환경에서 별도로 생성해야 한다.
+
+ConfigMaps:
+- keycloak-config
+- keycloak-ca
+
+Secrets:
+- keycloak-runtime
+- keycloak-bootstrap-admin
+- keycloak-tls
+- keycloak-db-trust
+
+실제 비밀번호, Client Secret, TLS Private Key는
+Git 저장소에 저장하지 않는다.
+
+MySQL에는 Keycloak 전용 Database와 계정을 생성한다.
+애플리케이션 Database 및 계정을 재사용하지 않는다.
+
+## 6. 운영 환경 배포 순서
+
+1. Keycloak 도메인 및 Envoy 라우팅 확정
+2. MySQL Database 및 전용 계정 생성
+3. auth Namespace 생성
+4. ConfigMap 및 Secret 생성
+5. Keycloak 배포 (kubectl apply -k auth)
+6. Keycloak 정상 실행 및 Realm Import 확인
+7. Bootstrap Job 실행
+8. 최초 AIM 관리자 계정 생성 및 권한 부여
+9. 영구 Keycloak 관리 계정 확인 후 임시 관리자 제거
+10. Frontend 및 Backend 연동
+11. Grafana SSO 연동
+12. 운영 환경 통합 검증
+
+기존 Realm이 존재할 경우 시작 시 Realm Import가 생략된다.
+Realm 설정 변경은 별도의 마이그레이션 작업이 필요하다.
+
+## 7. 네트워크 보안
+
+- Keycloak 사용자 로그인 기능: 외부 접근 허용
+- Keycloak 관리 콘솔 및 Admin API: 외부 직접 접근 제한
+- Grafana: VPN 내부 접근만 허용
+- MySQL: 내부 통신
+- Keycloak Management Port(9000): 외부 노출 금지
+- Envoy와 Keycloak 구간 TLS 적용 및 인증서 검증
+- 신뢰할 수 있는 Proxy에서만 Forwarded Header 허용
+
+## 8. 팀원 연동 사항
+
+Frontend:
+- Keycloak 로그인 및 회원가입 연동
+- 승인 대기 페이지 구현
+- 사용자 Role에 따른 페이지 이동
+- 관리자 회원 승인 API 연동
+- 로그아웃 및 Access Token 갱신 처리
+
+Backend:
+- 기존 서비스 API 인증 및 인가 적용
+- 일반 사용자 및 관리자 AI 추론 허용
+- 사용자별 업로드 데이터 및 추론 요청 분리
+- JWT sub 기반 데이터 소유권 확인
+
+Infrastructure:
+- Keycloak DNS 및 Envoy 라우팅
+- TLS 인증서 및 CA 관리
+- MySQL 전용 Database 및 계정 준비
+- Grafana VPN 접근 제한
+- Argo CD 배포 연동
+
+## 9. 운영 환경 확정 필요 사항
+
+- Keycloak Public Domain
+- Application Namespace
+- MySQL Service Address
+- MySQL TLS CA
+- Envoy TLS 및 Proxy 구성
+- Argo CD Application 구성
+
+## 10. 개발 환경 검증 범위
+
+- Realm Export / Import
+- 회원가입 및 승인 대기
+- 그룹 기반 사용자 및 관리자 권한 부여
+- Backend JWT 검증
+- 관리자 API 접근 제한
+- 승인 완료 회원 권한 변경 제한
+- 서비스 계정 직접 Role 부여 제한
+- Bootstrap Job 자동화
+- Grafana SSO 초기 검증
+
+운영 환경 TLS 구성, 전체 서비스 통합,
+최종 Realm 기반 Grafana 재검증은 추가로 수행한다.
+
+다중 Backend Replica 환경에서는 동시 회원 승인에 대한
+분산 동시성 제어를 추가 검토한다.

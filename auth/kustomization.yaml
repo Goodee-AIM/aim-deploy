@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: security
+
+resources:
+  - keycloak-k8s.yaml
+  - keycloak-http-route.yaml
+  - keycloak-backend-tls-policy.yaml
+
+configMapGenerator:
+  - name: keycloak-realm
+    files:
+      - aim-realm.json=realm/aim-realm.template.json
+
+  - name: keycloak-bootstrap-script
+    files:
+      - bootstrap-service-accounts.py=scripts/bootstrap-service-accounts.py
+
+generatorOptions:
+  disableNameSuffixHash: true

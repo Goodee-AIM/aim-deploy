@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: 10.10.2.12:5000/aim/backend:jenkins-2
+          image: 10.10.2.12:5000/aim/backend:jenkins-14
           imagePullPolicy: Always
           envFrom:
             - secretRef:
@@ -36,13 +36,17 @@ spec:
                 name: minio-main
             - secretRef:
                 name: monitoring-main-control
+            - secretRef:
+                name: minio-webhook
           env:
             - name: AUTO_PREDICTION_ORIGIN
-              value: https://main.lab.terminal-lab.kr
+              value: "https://aimw.duckdns.org"
+            - name: AUTO_PREDICTION_ENABLED
+              value: "1"
             - name: PREDICTION_BROWSER_ORIGIN
-              value: https://main.lab.terminal-lab.kr
+              value: "https://aimw.duckdns.org"
             - name: CORS_ORIGINS
-              value: https://main.lab.terminal-lab.kr
+              value: "https://aimw.duckdns.org"
             - name: DB_HOST
               value: mysql
             - name: DB_PORT

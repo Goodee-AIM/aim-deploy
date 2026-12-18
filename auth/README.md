@@ -194,8 +194,8 @@ Master Realm의 감사 설정은 초기 구축 후 관리자 콘솔에서
 
 - User Events 저장 활성화
 - Admin Events 저장 활성화
-- User Events 보존 기간: 30일
-- Admin Events 보존 기간: 90일
+- User Events 보존 기간: 90일
+- Admin Events 보존 기간: 365일
 - Include Representation: 비활성화
 - 로그인 및 비밀번호 변경 이벤트 기록
 - UPDATE_TOTP 및 REMOVE_TOTP 이벤트 기록

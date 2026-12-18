@@ -507,7 +507,11 @@
       "realmRoles": [
         "aim-user"
       ],
-      "clientRoles": {}
+      "clientRoles": {
+        "account": [
+          "delete-account"
+        ]
+      }
     },
     {
       "id": "fe958576-a25d-4506-9966-645a62ebae10",
@@ -2334,7 +2338,7 @@
   },
   "smtpServer": {},
   "eventsEnabled": true,
-  "eventsExpiration": 2592000,
+  "eventsExpiration": 7776000,
   "eventsListeners": [
     "jboss-logging"
   ],
@@ -2346,7 +2350,9 @@
     "REGISTER",
     "REGISTER_ERROR",
     "UPDATE_PASSWORD",
-    "UPDATE_PASSWORD_ERROR"
+    "UPDATE_PASSWORD_ERROR",
+    "DELETE_ACCOUNT",
+    "DELETE_ACCOUNT_ERROR"
   ],
   "adminEventsEnabled": true,
   "adminEventsDetailsEnabled": false,
@@ -3322,7 +3328,7 @@
       "alias": "delete_account",
       "name": "Delete Account",
       "providerId": "delete_account",
-      "enabled": false,
+      "enabled": true,
       "defaultAction": false,
       "priority": 60,
       "config": {}
@@ -3408,7 +3414,7 @@
   "dockerAuthenticationFlow": "docker auth",
   "firstBrokerLoginFlow": "first broker login",
   "attributes": {
-    "adminEventsExpiration": "7776000",
+    "adminEventsExpiration": "31536000",
     "cibaBackchannelTokenDeliveryMode": "poll",
     "cibaAuthRequestedUserHint": "login_hint",
     "acr.uri.map": "{}",

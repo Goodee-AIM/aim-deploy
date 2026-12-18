@@ -211,3 +211,46 @@ Realm Template에도 동일한 설정을 반영한다.
 
 실제 사용자 정보, 인증 자격 증명 및 감사 로그는
 Git 저장소에 저장하지 않는다.
+
+## Accounting 및 감사 로그 조회
+
+AIM 서비스의 사용자 인증 이력과 관리자 작업 이력을
+조회하기 위해 별도의 감사 전용 Client를 사용한다.
+
+### Audit Client
+
+- Realm: aim
+- Client ID: aim-audit
+- 인증 방식: Client Credentials
+- Client Scope: kc-admin-api
+- 관리 권한: realm-management/view-events
+- Full Scope Allowed: false
+- 일반 회원 그룹 소속: 없음
+
+### Kubernetes Secret
+
+| Namespace | Secret | Key |
+|---|---|---|
+| security | keycloak-runtime | AIM_AUDIT_CLIENT_SECRET |
+| cnc-wearpoint | keycloak-audit | KEYCLOAK_AUDIT_CLIENT_SECRET |
+
+실제 Client Secret은 Git 저장소에 저장하지 않는다.
+
+### 감사 로그 API
+
+- GET /admin/realms/aim/events
+- GET /admin/realms/aim/admin-events
+
+감사 전용 서비스 계정은 로그 읽기만 수행하며,
+사용자 관리, Client 관리 및 로그 삭제 권한을 부여하지 않는다.
+
+서비스의 Accounting API는 인증된 AIM 관리자만 접근할 수 있도록
+백엔드에서 별도로 권한을 검증해야 한다.
+
+### 초기 구성 자동화
+
+신규 Realm 생성 이후 Bootstrap 스크립트를 실행하면
+감사 전용 서비스 계정의 Role 및 Role Scope를 설정하고
+기본 pending-members 그룹에서 제거한다.
+
+기존 운영 Realm에는 Realm Import를 강제로 다시 수행하지 않는다.

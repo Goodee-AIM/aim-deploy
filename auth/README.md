@@ -173,3 +173,41 @@ Service Account 권한 초기화 과정에서만 사용한다.
 
 keycloak-bootstrap-job.yaml은 초기 구축용으로 유지하며,
 일반 운영 배포 과정에서는 실행하지 않는다.
+
+## Accounting 및 감사 로그 설정
+
+### AIM Realm
+
+- User Events 저장 활성화
+- User Events 보존 기간: 30일
+- Admin Events 저장 활성화
+- Admin Events 보존 기간: 90일
+- Include Representation: 비활성화
+- 관리자 및 사용자 인증 관련 이벤트 기록
+
+AIM Realm의 감사 설정은 aim-realm.template.json에서 관리한다.
+
+### Master Realm
+
+Master Realm의 감사 설정은 초기 구축 후 관리자 콘솔에서
+별도로 활성화한다.
+
+- User Events 저장 활성화
+- Admin Events 저장 활성화
+- User Events 보존 기간: 30일
+- Admin Events 보존 기간: 90일
+- Include Representation: 비활성화
+- 로그인 및 비밀번호 변경 이벤트 기록
+- UPDATE_TOTP 및 REMOVE_TOTP 이벤트 기록
+
+최상위 관리자 계정에는 OTP 인증을 적용한다.
+
+### 운영 설정 변경 시 주의사항
+
+Keycloak 시작 시 Realm Import는 기존 Realm을 덮어쓰지 않는다.
+따라서 운영 Realm 설정을 변경할 때는 관리 콘솔 또는
+Admin REST API에서 적용하고, 신규 환경 재현을 위해
+Realm Template에도 동일한 설정을 반영한다.
+
+실제 사용자 정보, 인증 자격 증명 및 감사 로그는
+Git 저장소에 저장하지 않는다.

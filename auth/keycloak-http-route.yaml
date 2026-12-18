@@ -1,29 +1,36 @@
+# 공개 주소 /keycloak → Keycloak (security/keycloak:8443 HTTPS)
+# 접근 범위(server-lb Nginx가 제한) - 공개: realms·resources / VPN 전용: admin·master
+# 참고: aim-vpn docs/keycloak.md
+#
+# [변경 12-17] 기존 keycloak-public-route → keycloak-route
+#  - 이름 변경: 이미 클러스터에 적용된 keycloak-route를 Argo가 그대로 넘겨받도록
+#  - 경로: /keycloak/realms/aim + /keycloak/resources → /keycloak 하나로 (VPN에서 관리 콘솔도 열리게, 접근 범위는 server-lb)
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
-
 metadata:
-  name: keycloak-public-route
+  # [변경] keycloak-public-route → keycloak-route
+  #   이유: 같은 역할의 경로가 이미 keycloak-route로 적용돼 동작 중. 이름을 맞춰야 Argo가 그걸 넘겨받고, 경로가 두 개 생기지 않음
+  name: keycloak-route
   namespace: security
-
 spec:
   parentRefs:
-    - name: cnc-wearpoint-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: cnc-wearpoint-gateway
       namespace: cnc-wearpoint
       sectionName: https
-
   hostnames:
     - aimw.duckdns.org
-
   rules:
     - matches:
         - path:
             type: PathPrefix
-            value: /keycloak/realms/aim
-
-        - path:
-            type: PathPrefix
-            value: /keycloak/resources
-
+            # [변경] /keycloak/realms/aim, /keycloak/resources → /keycloak 하나
+            #   이유: 두 경로만 연결하면 VPN에서도 관리 콘솔(/keycloak/admin)과 관리자 로그인(master)이 안 열림.
+            #         접근 범위(공개: realms·resources / VPN 전용: admin·master)는 server-lb Nginx가 막고 있어 넓혀도 안전
+            value: /keycloak
       backendRefs:
-        - name: keycloak
+        - group: ""
+          kind: Service
+          name: keycloak
           port: 8443

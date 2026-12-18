@@ -38,6 +38,8 @@ spec:
                 name: monitoring-main-control
             - secretRef:
                 name: minio-webhook
+            - secretRef:
+                name: iot-batch-api
           env:
             - name: AUTO_PREDICTION_ORIGIN
               value: "https://aimw.duckdns.org"
@@ -79,6 +81,8 @@ spec:
             - name: PREDICTION_API_ENABLED
               value: "1"
             - name: MONITORING_INFERENCE_ENABLED
+              value: "1"
+            - name: IOT_INFERENCE_ENABLED
               value: "1"
             - name: MONITORING_ALERT_WORKER_ENABLED
               value: "0"

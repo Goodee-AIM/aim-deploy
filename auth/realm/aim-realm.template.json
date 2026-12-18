@@ -1188,6 +1188,37 @@
       }
     },
     {
+      "clientId": "aim-audit",
+      "name": "AIM Audit Service",
+      "description": "Read-only audit event service",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${AIM_AUDIT_CLIENT_SECRET}",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "bearerOnly": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "attributes": {
+        "oidc.ciba.grant.enabled": "false",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "standard.token.exchange.enabled": "false"
+      },
+      "defaultClientScopes": [
+        "service_account",
+        "basic",
+        "roles",
+        "kc-admin-api"
+      ],
+      "optionalClientScopes": []
+    },
+    {
       "id": "84fea1a1-2d05-4e15-bf21-fa2e845df6e2",
       "clientId": "aim-backend",
       "name": "AIM Backend",

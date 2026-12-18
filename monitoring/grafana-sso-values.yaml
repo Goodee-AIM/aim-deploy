@@ -1,8 +1,17 @@
 grafana:
   grafana.ini:
     server:
-      domain: grafana.aim.internal
-      root_url: http://grafana.aim.internal/
+      # [변경] 관리자 페이지 iframe용으로 같은 사이트 아래(/grafana/)로 이동. VPN 전용(server-lb)
+      # 프론트 nginx가 /grafana 접두어를 떼고 넘기므로 serve_from_sub_path는 끔
+      domain: aimw.duckdns.org
+      root_url: https://aimw.duckdns.org/grafana/
+      serve_from_sub_path: false
+
+    # [추가] 관리자 페이지(같은 출처)에 iframe으로 넣기 위해 허용
+    security:
+      allow_embedding: true
+      cookie_secure: true
+      cookie_samesite: lax
 
     auth:
       disable_login_form: false
@@ -13,6 +22,8 @@ grafana:
     auth.generic_oauth:
       enabled: true
       name: Keycloak
+      # [추가] iframe 안에서 로그인 화면 없이 바로 Keycloak SSO (이미 로그인돼 있으면 자동 통과)
+      auto_login: true
 
       client_id: aim-grafana
 

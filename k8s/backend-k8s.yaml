@@ -82,6 +82,28 @@ spec:
               value: "1"
             - name: MONITORING_ALERT_WORKER_ENABLED
               value: "0"
+            # [ì¶”ê?] Keycloak ë¡œê·¸??ê²€??·ê?ë¦¬ì API (? í° ë°œê¸‰?ëŠ” ê³µê°œ ì£¼ì†Œ, ?¤Â·ê?ë¦?API???´ëŸ¬?¤í„° ?´ë? ì£¼ì†Œ)
+            - name: KEYCLOAK_ISSUER
+              value: "https://aimw.duckdns.org/keycloak/realms/aim"
+            - name: KEYCLOAK_INTERNAL_URL
+              value: "https://keycloak.security.svc.cluster.local:8443/keycloak"
+            - name: KEYCLOAK_JWKS_URL
+              value: "https://keycloak.security.svc.cluster.local:8443/keycloak/realms/aim/protocol/openid-connect/certs"
+            - name: KEYCLOAK_REALM
+              value: aim
+            - name: KEYCLOAK_CLIENT_ID
+              value: aim-backend
+            # [ì¶”ê?] aim-backend client secret. kubectlë¡?ì§ì ‘ ë§Œë“  Secret (?€?¥ì†Œ??ê°??†ìŒ)
+            # optional: Secret???†ì–´??ë°±ì—”?œëŠ” ?¨ê³  ê´€ë¦¬ì APIë§?503
+            - name: KEYCLOAK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aim-backend-keycloak
+                  key: KEYCLOAK_CLIENT_SECRET
+                  optional: true
+            # [ì¶”ê?] ê¸°ì¡´ ?¸ì¦??ëª©ë¡ + Keycloak ?´ë? CAë¥??©ì¹œ ?Œì¼ (?´ë? 8443 HTTPS ê²€ì¦ìš©)
+            - name: SSL_CERT_FILE
+              value: /etc/aim-ca/bundle.pem
           ports:
             - containerPort: 8000
           startupProbe:
@@ -100,7 +122,15 @@ spec:
           volumeMounts:
             - name: storage
               mountPath: /app/storage
+            # [ì¶”ê?] CA ë¬¶ìŒ
+            - name: ca-bundle
+              mountPath: /etc/aim-ca
+              readOnly: true
       volumes:
         - name: storage
           persistentVolumeClaim:
             claimName: backend-storage
+        # [ì¶”ê?] kubectlë¡?ì§ì ‘ ë§Œë“  ConfigMap backend-ca-bundle. optional: ?†ì–´??ë°±ì—”?œëŠ” ??        - name: ca-bundle
+          configMap:
+            name: backend-ca-bundle
+            optional: true

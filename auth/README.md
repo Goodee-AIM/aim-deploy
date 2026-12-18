@@ -153,3 +153,23 @@ Infrastructure:
 
 다중 Backend Replica 환경에서는 동시 회원 승인에 대한
 분산 동시성 제어를 추가 검토한다.
+
+## 초기 구축 완료 후 Bootstrap 관리자 정리
+
+keycloak-bootstrap-admin Secret은 Keycloak 최초 구축 및
+Service Account 권한 초기화 과정에서만 사용한다.
+
+1. 개인 관리자 계정을 생성한다.
+2. 관리자 권한 및 OTP 인증을 설정한다.
+3. 개인 관리자 로그인과 관리 권한을 검증한다.
+4. 비상 관리자 계정 또는 복구 절차를 확보한다.
+5. Deployment에서 Bootstrap Secret 참조를 제거한다.
+6. 재배포 후 Keycloak 정상 동작을 확인한다.
+7. 기존 Bootstrap 관리자 계정을 삭제한다.
+8. 완료된 Bootstrap Job과 Bootstrap Secret을 삭제한다.
+
+새로운 환경을 최초 구축할 때는 Bootstrap Secret 참조를
+임시로 복원하고 초기화 절차를 수행해야 한다.
+
+keycloak-bootstrap-job.yaml은 초기 구축용으로 유지하며,
+일반 운영 배포 과정에서는 실행하지 않는다.

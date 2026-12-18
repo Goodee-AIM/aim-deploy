@@ -1,4 +1,12 @@
 grafana:
+  # [추가 1218] 운영 값과 맞춤 (kubectl patch로 들어가 있던 값, helm rev6에서 반영)
+  # Recreate: 교체 시 기존 Pod를 먼저 내리고 새 Pod 시작 (같은 PVC 사용)
+  deploymentStrategy:
+    type: Recreate
+  persistence:
+    enabled: true
+    existingClaim: grafana-data-local
+
   grafana.ini:
     server:
       # [변경] 관리자 페이지 iframe용으로 같은 사이트 아래(/grafana/)로 이동. VPN 전용(server-lb)

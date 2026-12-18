@@ -1,0 +1,47 @@
+grafana:
+  grafana.ini:
+    server:
+      domain: grafana.aim.internal
+      root_url: http://grafana.aim.internal/
+
+    auth:
+      disable_login_form: false
+
+    auth.anonymous:
+      enabled: false
+
+    auth.generic_oauth:
+      enabled: true
+      name: Keycloak
+
+      client_id: aim-grafana
+
+      scopes: openid profile email
+
+      auth_url: https://aimw.duckdns.org/keycloak/realms/aim/protocol/openid-connect/auth
+      token_url: https://aimw.duckdns.org/keycloak/realms/aim/protocol/openid-connect/token
+      api_url: https://aimw.duckdns.org/keycloak/realms/aim/protocol/openid-connect/userinfo
+      jwk_set_url: https://aimw.duckdns.org/keycloak/realms/aim/protocol/openid-connect/certs
+
+      use_pkce: true
+      validate_id_token: true
+
+      allow_sign_up: true
+      allow_assign_grafana_admin: false
+
+      role_attribute_strict: true
+      skip_org_role_sync: false
+
+      # AIM 서비스 관리자에게만 조회 권한 부여
+      role_attribute_path: >-
+        contains(aim_roles || `[]`, 'aim-admin')
+        && !contains(aim_roles || `[]`, 'aim-pending')
+        && !contains(aim_roles || `[]`, 'aim-user')
+        && 'Viewer' || ''
+
+  # Client Secret은 Kubernetes Secret으로부터 주입
+  envValueFrom:
+    GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
+      secretKeyRef:
+        name: grafana-keycloak-sso
+        key: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET

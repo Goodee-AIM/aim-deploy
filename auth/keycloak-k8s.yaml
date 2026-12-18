@@ -42,9 +42,6 @@ spec:
                 name: keycloak-config
             - secretRef:
                 name: keycloak-runtime
-            - secretRef:
-                name: keycloak-bootstrap-admin
-                optional: true
 
           env:
             - name: KC_HOSTNAME

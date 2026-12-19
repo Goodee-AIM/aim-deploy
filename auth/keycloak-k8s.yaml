@@ -23,7 +23,7 @@ spec:
 
       containers:
         - name: keycloak
-          image: 10.10.2.12:5000/aim/keycloak:jenkins-16
+          image: 10.10.2.12:5000/aim/keycloak:jenkins-49
           imagePullPolicy: IfNotPresent
 
           args:

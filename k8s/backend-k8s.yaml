@@ -39,6 +39,9 @@ spec:
             - secretRef:
                 name: minio-webhook
             - secretRef:
+                name: aim-backend-mail
+                optional: true
+            - secretRef:
                 name: iot-batch-api
           env:
             - name: AUTO_PREDICTION_ORIGIN

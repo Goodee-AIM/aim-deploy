@@ -65,6 +65,12 @@ spec:
             - name: KC_PROXY_HEADERS
               value: xforwarded
 
+            # [추가 12-19] 임시 디버그: 이벤트 IP가 Envoy Pod로 찍히는 원인 확인용. 확인 후 이 블록 삭제
+            #  - ForwardedParser: X-Forwarded-For로 접속 IP를 바꿀 때 한 줄씩 남김
+            #  - org.keycloak.events: 로그인·탈퇴 이벤트를 ipAddress와 함께 남김
+            - name: KC_LOG_LEVEL
+              value: "INFO,io.quarkus.vertx.http.runtime.ForwardedParser:debug,org.keycloak.events:debug"
+
             - name: KC_HTTPS_CERTIFICATE_FILE
               value: /etc/keycloak/tls/tls.crt
 

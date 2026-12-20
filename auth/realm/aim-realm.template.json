@@ -54,7 +54,14 @@
         "id": "85e4fb11-0cef-4936-8185-b981c7247016",
         "name": "aim-user",
         "description": "Approved AIM user",
-        "composite": false,
+        "composite": true,
+        "composites": {
+            "client": {
+                "account": [
+                    "delete-account"
+                ]
+            }
+        },
         "clientRole": false,
         "containerId": "7e0d8b2e-cd05-46ed-a470-799cd194bfa7",
         "attributes": {}

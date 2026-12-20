@@ -254,3 +254,31 @@ AIM 서비스의 사용자 인증 이력과 관리자 작업 이력을
 기본 pending-members 그룹에서 제거한다.
 
 기존 운영 Realm에는 Realm Import를 강제로 다시 수행하지 않는다.
+
+## 서비스 계정 및 회원 권한 관리
+
+### 백엔드 서비스 계정 (aim-backend)
+
+`bootstrap-service-accounts.py`를 통해 다음 권한을 부여하고 검증한다.
+
+| 권한 | 용도 |
+|---|---|
+| aim-approval-service | 회원 승인 및 거절 정책 적용 |
+| query-users | 사용자 검색 |
+| query-groups | 그룹 검색 |
+| view-users | 작업 기록의 사용자 정보 조회 및 메일 발송에 필요한 사용자 정보 조회 |
+
+사용자 조회 권한과 관리 권한을 분리하며, manage-users 및 realm-admin과 같은 광범위한 관리 권한은 부여하지 않는다.
+
+### 회원탈퇴 권한
+
+- aim-user: account/delete-account 권한 상속
+- approved-users: 일반 회원 역할 및 회원탈퇴 권한 부여
+- approved-admins: 관리자 역할 부여
+- pending-members: 승인 대기 역할 부여
+
+### 운영 설정 변경 시 주의사항
+
+- 신규 환경에서 Realm 템플릿과 Bootstrap 스크립트를 사용하여 초기 구성을 재현한다.
+- 기존 Realm은 Keycloak 재시작 시 자동으로 덮어쓰지 않는다.
+- 운영 콘솔에서 변경한 권한 및 정책은 Git 저장소에도 반영하여 설정 불일치를 방지한다.

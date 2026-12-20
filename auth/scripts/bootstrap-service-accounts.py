@@ -181,7 +181,11 @@ management_id = management["id"]
 
 print("\n=== Security check ===")
 
-allowed = {"query-users", "query-groups"}
+allowed = {
+    "query-users",
+    "query-groups",
+    "view-users",
+}
 
 mapping = (
     f"/users/{uid}/role-mappings/clients/{management_id}"

@@ -1,6 +1,6 @@
 pipeline {
     agent {
-        label 'buildah-agent-01'
+        label 'buildah'
     }
 
     options {

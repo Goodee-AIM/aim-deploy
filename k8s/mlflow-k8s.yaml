@@ -33,6 +33,10 @@ spec:
           envFrom:
             - secretRef:
                 name: model-storage-credentials
+          env:
+            # [추가 12-21] mlflow.aim.internal 브라우저 요청 허용. 다른 출처는 계속 차단
+            - name: MLFLOW_SERVER_CORS_ALLOWED_ORIGINS
+              value: "http://mlflow.aim.internal"      
           ports:
             - name: http
               containerPort: 5000

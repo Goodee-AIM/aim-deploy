@@ -66,21 +66,26 @@ pipeline {
                     ])) {
                         error('Unexpected model watch result.')
                     }
-
-                    if (env.WATCH_RESULT == 'DEPLOY' &&
-                        !params.AUTO_DEPLOY) {
-                        echo 'Model change detected. Auto deployment is disabled.'
-                    }
                 }
             }
         }
 
         // 2. 기존 모델 배포 파이프라인 실행
+        
         stage('Trigger Model Deployment') {
             when {
-                expression {
-                    env.WATCH_RESULT == 'DEPLOY' &&
-                    params.AUTO_DEPLOY
+                allOf {
+                    expression {
+                        env.WATCH_RESULT == 'DEPLOY'
+                    }
+
+                    anyOf {
+                        triggeredBy 'TimerTrigger'
+
+                        expression {
+                            params.AUTO_DEPLOY
+                        }
+                    }
                 }
             }
 
@@ -104,6 +109,7 @@ pipeline {
                     ]
             }
         }
+
     }
 
     post {

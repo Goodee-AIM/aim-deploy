@@ -50,26 +50,13 @@ pipeline {
         stage('Check MLflow') {
             steps {
                 sh '''
-                    echo "=== Agent Hostname ==="
-                    hostname
+                    echo "=== MLflow Connectivity Test ==="
 
-                    echo "=== DNS Configuration ==="
-                    cat /etc/resolv.conf
-
-                    echo "=== DNS: Jenkins ==="
-                    getent hosts jenkins.aim.internal || true
-
-                    echo "=== DNS: Gitea ==="
-                    getent hosts gitea.aim.internal || true
-
-                    echo "=== DNS: MLflow ==="
-                    getent hosts mlflow.aim.internal || true
-
-                    echo "=== MLflow Connectivity ==="
                     curl --fail --show-error \
                         --connect-timeout 5 \
                         --max-time 15 \
-                        "$MLFLOW_URL/health"
+                        --resolve mlflow.aim.internal:80:10.10.2.12 \
+                        http://mlflow.aim.internal/health
                 '''
             }
         }

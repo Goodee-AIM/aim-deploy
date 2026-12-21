@@ -35,7 +35,11 @@ pipeline {
         stage('Prepare Environment') {
             steps {
                 sh '''
+                    python3 --version
+
                     python3 -m venv .venv-model-deploy
+
+                    .venv-model-deploy/bin/python -m pip --version
 
                     .venv-model-deploy/bin/python -m pip install \
                         -r scripts/requirements-model-deploy.txt

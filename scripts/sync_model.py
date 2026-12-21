@@ -4,7 +4,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-from mlflow import MlflowClient
+import json
+
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
 from ruamel.yaml import YAML
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,20 +83,30 @@ if current_uri != expected_uri:
     raise RuntimeError("MODEL_VERSION and MODEL_URI mismatch")
 
 # =========================
-# 2. MLflow Alias 조회
+# 2. MLflow REST API 조회
 # =========================
 
-client = MlflowClient(
-    tracking_uri=TRACKING_URI,
-    registry_uri=TRACKING_URI
+query = urlencode({
+    "name": MODEL_NAME,
+    "alias": args.alias
+})
+
+url = (
+    f"{TRACKING_URI.rstrip('/')}"
+    f"/api/2.0/mlflow/registered-models/alias?{query}"
 )
 
-model = client.get_model_version_by_alias(
-    name=MODEL_NAME,
-    alias=args.alias
-)
+with urlopen(url, timeout=10) as response:
+    result = json.load(response)
 
-target_version = str(model.version)
+model = result["model_version"]
+
+target_version = str(model["version"])
+
+model_tags = {
+    tag["key"]: tag["value"]
+    for tag in model.get("tags", [])
+}
 
 print("=== Model Sync ===")
 print("Alias:", args.alias)
@@ -103,7 +117,7 @@ print("Target version:", target_version)
 # 3. 모델 상태 확인
 # =========================
 
-if str(model.status) != "READY":
+if model.get("status") != "READY":
     raise RuntimeError("Target model is not READY")
 
 # =========================
@@ -127,7 +141,7 @@ if args.apply:
             "Only champion can be applied automatically"
         )
 
-    if model.tags.get(
+    if model_tags.get(
         "deployment_eligible", "false"
     ).lower() != "true":
         raise RuntimeError(

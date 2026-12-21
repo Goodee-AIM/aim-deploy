@@ -9,6 +9,7 @@ resources:
   - k8s/backend-k8s.yaml
   - k8s/frontend-k8s.yaml
   - k8s/http-route.yaml
+  - k8s/iot-recovery-controller.yaml
 
 configMapGenerator:
   - name: frontend-nginx

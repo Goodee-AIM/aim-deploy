@@ -1,3 +1,4 @@
+
 pipeline {
     agent {
         label 'buildah'
@@ -22,24 +23,57 @@ pipeline {
             defaultValue: 'http://mlflow.aim.internal',
             description: 'MLflow Tracking Server 주소'
         )
+
+        booleanParam(
+            name: 'APPLY_DEPLOY',
+            defaultValue: false,
+            description: '실제 모델 배포 수행 여부'
+        )
+    }
+
+    environment {
+        DEPLOY_REPO = 'http://10.10.2.12:3000/aimgitea/aim-deploy.git'
     }
 
     stages {
 
-        stage('Checkout') {
+        // 1. 배포 조건 확인
+        stage('Validate Parameters') {
             steps {
-                checkout scm
+                script {
+                    if (params.APPLY_DEPLOY &&
+                        params.MODEL_ALIAS != 'champion') {
+                        error('Only champion can be deployed automatically.')
+                    }
+                }
             }
         }
 
+        // 2. Git 저장소 Checkout
+        stage('Checkout') {
+            steps {
+                deleteDir()
+
+                script {
+                    if (params.APPLY_DEPLOY) {
+                        git branch: 'main',
+                            credentialsId: 'gitea-deploy-write',
+                            url: env.DEPLOY_REPO
+                    } else {
+                        checkout scm
+                    }
+                }
+            }
+        }
+
+        // 3. Python 실행 환경 구성
         stage('Prepare Environment') {
             steps {
                 sh '''
+                    set -eu
+
                     python3 --version
-
                     python3 -m venv .venv-model-deploy
-
-                    .venv-model-deploy/bin/python -m pip --version
 
                     .venv-model-deploy/bin/python -m pip install \
                         -r scripts/requirements-model-deploy.txt
@@ -47,13 +81,10 @@ pipeline {
             }
         }
 
+        // 4. MLflow 연결 확인
         stage('Check MLflow') {
             steps {
                 sh '''
-                    echo "=== MLflow DNS Lookup ==="
-                    getent hosts mlflow.cnc-wearpoint.svc.cluster.local || true
-
-                    echo "=== MLflow Connectivity ==="
                     curl --fail --show-error \
                         --connect-timeout 5 \
                         --max-time 15 \
@@ -62,34 +93,125 @@ pipeline {
             }
         }
 
-        stage('Sync Model - Dry Run') {
+        // 5. 모델 버전 조회 및 배포 매니페스트 갱신
+        stage('Sync Model') {
             steps {
-                sh '''
-                    export MLFLOW_TRACKING_URI="$MLFLOW_URL"
+                script {
+                    def applyFlag = params.APPLY_DEPLOY ? '--apply' : ''
 
-                    .venv-model-deploy/bin/python \
-                        scripts/sync_model.py \
-                        --alias "$MODEL_ALIAS"
-                '''
+                    sh """
+                        set -eu
+
+                        export MLFLOW_TRACKING_URI="\$MLFLOW_URL"
+
+                        .venv-model-deploy/bin/python \
+                            scripts/sync_model.py \
+                            --alias "\$MODEL_ALIAS" \
+                            ${applyFlag}
+                    """
+                }
             }
         }
 
-        stage('Validate') {
+        // 6. 변경사항 검증
+        stage('Validate Changes') {
             steps {
-                sh '''
-                    git diff --exit-code -- k8s/serving-k8s.yaml
-                '''
+                script {
+                    if (params.APPLY_DEPLOY) {
+                        sh '''
+                            set -eu
+
+                            git diff --check
+
+                            CHANGED_FILES="$(git diff --name-only)"
+
+                            if [ -z "$CHANGED_FILES" ]; then
+                                echo "No model version changes."
+                            elif [ "$CHANGED_FILES" != "k8s/serving-k8s.yaml" ]; then
+                                echo "Unexpected files changed."
+                                echo "$CHANGED_FILES"
+                                exit 1
+                            fi
+
+                            git diff -- k8s/serving-k8s.yaml
+                        '''
+                    } else {
+                        sh '''
+                            git diff --exit-code
+                        '''
+                    }
+                }
+            }
+        }
+
+        // 7. 변경된 모델 배포 정보 Commit & Push
+        stage('Push Deployment Manifest') {
+            when {
+                expression {
+                    params.APPLY_DEPLOY
+                }
+            }
+
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'gitea-deploy-write',
+                        usernameVariable: 'GITEA_USER',
+                        passwordVariable: 'GITEA_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        set -eu
+
+                        git add -- k8s/serving-k8s.yaml
+
+                        if git diff --cached --quiet; then
+                            echo "No changes to deploy."
+                            exit 0
+                        fi
+
+                        git config user.name "Jenkins"
+                        git config user.email "jenkins@aim.local"
+
+                        git commit -m "Deploy champion model (build ${BUILD_NUMBER})"
+
+                        ASKPASS_FILE=$(mktemp)
+                        trap 'rm -f "$ASKPASS_FILE"' EXIT
+
+                        cat > "$ASKPASS_FILE" <<'ASKPASS'
+#!/bin/sh
+case "$1" in
+    *Username*) printf '%s\\n' "$GITEA_USER" ;;
+    *Password*) printf '%s\\n' "$GITEA_PASSWORD" ;;
+esac
+ASKPASS
+
+                        chmod 700 "$ASKPASS_FILE"
+
+                        GIT_ASKPASS="$ASKPASS_FILE" \
+                        GIT_TERMINAL_PROMPT=0 \
+                        git -c credential.helper= push origin HEAD:main
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Model deployment dry-run completed.'
+            script {
+                if (params.APPLY_DEPLOY) {
+                    echo 'Model deployment manifest workflow completed.'
+                    echo 'Check Argo CD and Serving rollout status.'
+                } else {
+                    echo 'Model deployment dry-run completed.'
+                }
+            }
         }
 
         failure {
-            echo 'Model deployment validation failed.'
+            echo 'Model deployment pipeline failed.'
         }
     }
 }

@@ -50,13 +50,14 @@ pipeline {
         stage('Check MLflow') {
             steps {
                 sh '''
-                    echo "=== MLflow Connectivity Test ==="
+                    echo "=== MLflow DNS Lookup ==="
+                    getent hosts mlflow.cnc-wearpoint.svc.cluster.local || true
 
+                    echo "=== MLflow Connectivity ==="
                     curl --fail --show-error \
                         --connect-timeout 5 \
                         --max-time 15 \
-                        --resolve mlflow.aim.internal:80:10.10.2.12 \
-                        http://mlflow.aim.internal/health
+                        "${MLFLOW_URL}/health"
                 '''
             }
         }

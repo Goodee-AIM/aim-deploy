@@ -1,0 +1,87 @@
+pipeline {
+    agent {
+        label 'buildah-agent-01'
+    }
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timestamps()
+        timeout(time: 15, unit: 'MINUTES')
+    }
+
+    parameters {
+        choice(
+            name: 'MODEL_ALIAS',
+            choices: ['champion', 'fault-test'],
+            description: '조회할 모델 Alias'
+        )
+
+        string(
+            name: 'MLFLOW_URL',
+            defaultValue: 'http://mlflow.aim.internal',
+            description: 'MLflow Tracking Server 주소'
+        )
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Prepare Environment') {
+            steps {
+                sh '''
+                    python3 -m venv .venv-model-deploy
+
+                    .venv-model-deploy/bin/python -m pip install \
+                        -r scripts/requirements-model-deploy.txt
+                '''
+            }
+        }
+
+        stage('Check MLflow') {
+            steps {
+                sh '''
+                    curl --fail --show-error \
+                        --connect-timeout 5 \
+                        --max-time 15 \
+                        "$MLFLOW_URL/health"
+                '''
+            }
+        }
+
+        stage('Sync Model - Dry Run') {
+            steps {
+                sh '''
+                    export MLFLOW_TRACKING_URI="$MLFLOW_URL"
+
+                    .venv-model-deploy/bin/python \
+                        scripts/sync_model.py \
+                        --alias "$MODEL_ALIAS"
+                '''
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                sh '''
+                    git diff --exit-code -- k8s/serving-k8s.yaml
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Model deployment dry-run completed.'
+        }
+
+        failure {
+            echo 'Model deployment validation failed.'
+        }
+    }
+}

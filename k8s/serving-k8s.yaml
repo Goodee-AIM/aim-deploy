@@ -33,9 +33,9 @@ spec:
             - name: MODEL_NAME
               value: cnc-wearpoint-multitask-onnx-test
             - name: MODEL_URI
-              value: models:/cnc-wearpoint-multitask-onnx-test/1
+              value: "models:/cnc-wearpoint-multitask-onnx-test/3"
             - name: MODEL_VERSION
-              value: "1"
+              value: "3"
             - name: INFERENCE_BATCH_SIZE
               value: "32"
           ports:

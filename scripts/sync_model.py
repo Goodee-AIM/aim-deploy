@@ -37,7 +37,21 @@ parser.add_argument(
     action="store_true"
 )
 
+parser.add_argument(
+    "--operation",
+    choices=["DEPLOY", "FAULT_TEST", "ROLLBACK"],
+    default="DEPLOY"
+)
+
 args = parser.parse_args()
+
+expected_alias = (
+    "fault-test" if args.operation == "FAULT_TEST"
+    else "champion"
+)
+
+if args.alias != expected_alias:
+    raise RuntimeError("Invalid alias for selected operation")
 
 # =========================
 # 1. 현재 Git 배포 버전 확인
@@ -124,6 +138,24 @@ if model.get("status") != "READY":
 # 4. 버전 변경 감지
 # =========================
 
+if args.operation == "DEPLOY":
+    if current_version == "2":
+        raise RuntimeError("Normal deployment blocked during fault test")
+
+elif args.operation == "FAULT_TEST":
+    if current_version != "1" or target_version != "2":
+        raise RuntimeError("Fault test requires version 1 -> version 2")
+
+    if model_tags.get("deployment_eligible", "").lower() != "false":
+        raise RuntimeError("Unexpected fault model eligibility")
+
+elif args.operation == "ROLLBACK":
+    if target_version != "1":
+        raise RuntimeError("Rollback target must be version 1")
+
+    if current_version not in ("1", "2"):
+        raise RuntimeError("Unexpected current version for rollback")
+
 if current_version == target_version:
     print("[INFO] Model version is unchanged.")
     raise SystemExit(0)
@@ -134,12 +166,7 @@ print("[INFO] Model version change detected.")
 # 5. 실제 변경 권한 확인
 # =========================
 
-if args.apply:
-
-    if args.alias != "champion":
-        raise RuntimeError(
-            "Only champion can be applied automatically"
-        )
+if args.apply and args.operation != "FAULT_TEST":
 
     if model_tags.get(
         "deployment_eligible", "false"

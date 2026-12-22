@@ -10,8 +10,12 @@ resources:
   - k8s/frontend-k8s.yaml
   - k8s/http-route.yaml
   - k8s/iot-recovery-controller.yaml
+  - k8s/model-auto-rollback.yaml
 
 configMapGenerator:
+  - name: aim-model-auto-rollback-code
+    files:
+      - auto_rollback.py=scripts/auto_rollback.py
   - name: frontend-nginx
     files:
       - default.conf=config/default.conf

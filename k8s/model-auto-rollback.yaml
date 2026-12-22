@@ -1,0 +1,47 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aim-model-auto-rollback
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: aim-model-auto-rollback
+  template:
+    metadata:
+      labels:
+        app: aim-model-auto-rollback
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: controller
+          image: 10.10.2.12:5000/aim/serve:jenkins-2
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -u
+            - /opt/controller/auto_rollback.py
+          env:
+            - name: PROMETHEUS_URL
+              value: "http://10.104.169.41:9090"
+            - name: JENKINS_URL
+              value: "http://jenkins.aim.internal"
+            - name: DRY_RUN
+              value: "true"
+          volumeMounts:
+            - name: controller-code
+              mountPath: /opt/controller
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+      volumes:
+        - name: controller-code
+          configMap:
+            name: aim-model-auto-rollback-code

@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
         - name: iot-recovery-controller
-          image: 10.10.2.12:5000/aim/iot-recovery-controller:jenkins-72
+          image: 10.10.2.12:5000/aim/iot-recovery-controller:jenkins-83
           imagePullPolicy: Always
           ports:
             - name: http

@@ -18,8 +18,7 @@ JENKINS_TOKEN = os.getenv("JENKINS_TOKEN", "")
 
 CHECK_INTERVAL = 5
 MAX_EVALUATION_AGE = 90
-FAILURE_THRESHOLD = 3
-
+FAILURE_THRESHOLD = int(os.getenv("FAILURE_THRESHOLD", "3"))
 DRY_RUN = os.getenv("DRY_RUN", "true").lower() != "false"
 
 METRICS = {

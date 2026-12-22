@@ -33,6 +33,8 @@ spec:
               value: "http://10.10.2.12:8080"
             - name: DRY_RUN
               value: "false"
+            - name: FAILURE_THRESHOLD
+              value: "2"
           volumeMounts:
             - name: controller-code
               mountPath: /opt/controller

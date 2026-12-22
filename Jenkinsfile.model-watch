@@ -1,0 +1,124 @@
+
+pipeline {
+    agent none
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '50'))
+        timeout(time: 30, unit: 'MINUTES')
+    }
+
+    parameters {
+        booleanParam(
+            name: 'AUTO_DEPLOY',
+            defaultValue: false,
+            description: '모델 변경 감지 시 실제 배포 실행'
+        )
+    }
+
+    environment {
+        MLFLOW_URL = 'http://mlflow.aim.internal'
+    }
+
+    stages {
+
+        // 1. MLflow 모델 변경 감지
+        stage('Watch Champion Model') {
+            agent {
+                label 'buildah'
+            }
+
+            steps {
+                checkout scm
+
+                sh '''
+                    set -eu
+
+                    git fetch origin \
+                        +refs/heads/main:refs/remotes/origin/main
+
+                    python3 -m venv .venv-model-watch
+
+                    .venv-model-watch/bin/python -m pip install \
+                        --disable-pip-version-check \
+                        -r scripts/requirements-model-deploy.txt
+                '''
+
+                script {
+                    env.WATCH_RESULT = sh(
+                        returnStdout: true,
+                        script: '''
+                            export MLFLOW_TRACKING_URI="$MLFLOW_URL"
+
+                            .venv-model-watch/bin/python \
+                                scripts/watch_model.py
+                        '''
+                    ).trim()
+
+                    echo "Watch result: ${env.WATCH_RESULT}"
+
+                    if (!(env.WATCH_RESULT in [
+                        'NO_CHANGE',
+                        'BLOCKED',
+                        'DEPLOY'
+                    ])) {
+                        error('Unexpected model watch result.')
+                    }
+                }
+            }
+        }
+
+        // 2. 기존 모델 배포 파이프라인 실행
+        
+        stage('Trigger Model Deployment') {
+            when {
+                allOf {
+                    expression {
+                        env.WATCH_RESULT == 'DEPLOY'
+                    }
+
+                    anyOf {
+                        triggeredBy 'TimerTrigger'
+
+                        expression {
+                            params.AUTO_DEPLOY
+                        }
+                    }
+                }
+            }
+
+            steps {
+                build job: 'aim-model-deploy',
+                    wait: true,
+                    propagate: true,
+                    parameters: [
+                        string(
+                            name: 'MODEL_ALIAS',
+                            value: 'champion'
+                        ),
+                        string(
+                            name: 'MLFLOW_URL',
+                            value: env.MLFLOW_URL
+                        ),
+                        booleanParam(
+                            name: 'APPLY_DEPLOY',
+                            value: true
+                        )
+                    ]
+            }
+        }
+
+    }
+
+    post {
+        success {
+            echo 'Model watch completed.'
+        }
+
+        failure {
+            echo 'Model watch or deployment failed.'
+        }
+    }
+}

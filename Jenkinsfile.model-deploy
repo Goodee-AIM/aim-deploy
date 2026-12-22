@@ -13,6 +13,12 @@ pipeline {
 
     parameters {
         choice(
+            name: 'OPERATION',
+            choices: ['DEPLOY', 'FAULT_TEST', 'ROLLBACK'],
+            description: 'Model deployment operation'
+        )
+
+        choice(
             name: 'MODEL_ALIAS',
             choices: ['champion', 'fault-test'],
             description: '조회할 모델 Alias'
@@ -41,9 +47,11 @@ pipeline {
         stage('Validate Parameters') {
             steps {
                 script {
-                    if (params.APPLY_DEPLOY &&
-                        params.MODEL_ALIAS != 'champion') {
-                        error('Only champion can be deployed automatically.')
+                    def expectedAlias = params.OPERATION == 'FAULT_TEST' ?
+                        'fault-test' : 'champion'
+
+                    if (params.MODEL_ALIAS != expectedAlias) {
+                        error('Invalid alias for selected operation.')
                     }
                 }
             }
@@ -107,6 +115,7 @@ pipeline {
                         .venv-model-deploy/bin/python \
                             scripts/sync_model.py \
                             --alias "\$MODEL_ALIAS" \
+                            --operation "\$OPERATION" \
                             ${applyFlag}
                     """
                 }
@@ -174,7 +183,7 @@ pipeline {
                         git config user.name "Jenkins"
                         git config user.email "jenkins@aim.local"
 
-                        git commit -m "Deploy champion model (build ${BUILD_NUMBER})"
+                        git commit -m "Model ${OPERATION} (build ${BUILD_NUMBER})"
 
                         ASKPASS_FILE=$(mktemp)
                         trap 'rm -f "$ASKPASS_FILE"' EXIT

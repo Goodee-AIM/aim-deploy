@@ -67,6 +67,11 @@ envs = matches[0]
 
 current_version = str(envs["MODEL_VERSION"])
 
+if current_version == "2":
+    log("[BLOCKED] Model fault test is active.")
+    print("BLOCKED")
+    sys.exit(0)
+
 if envs.get("MODEL_NAME") != MODEL_NAME:
     raise RuntimeError("Unexpected model name")
 

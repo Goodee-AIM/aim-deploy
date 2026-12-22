@@ -41,7 +41,7 @@ spec:
                 name: iot-recovery-nhn-credentials
           env:
             - name: RECOVERY_COOLDOWN_SECONDS
-              value: "300"
+              value: "30"
             - name: NHN_INSTANCE_ID
               value: "c2ab6c53-817d-4536-af67-6057d1ef0d86"
             - name: IOT_FAULT_CONTROL_TOKEN

@@ -73,6 +73,11 @@ spec:
                 secretKeyRef:
                   name: mysql-secret
                   key: DB_PASSWORD
+            - name: IOT_FAULT_CONTROL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: iot-fault-control
+                  key: token
             - name: STORAGE_BACKEND
               value: s3
             - name: LOCAL_STORAGE_ROOT

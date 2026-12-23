@@ -14,9 +14,12 @@ kind: Deployment
 metadata:
   name: backend
 spec:
-  replicas: 1
+  replicas: 2
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: backend
@@ -25,9 +28,16 @@ spec:
       labels:
         app: backend
     spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: backend
+              topologyKey: kubernetes.io/hostname
       containers:
         - name: backend
-          image: 10.10.2.12:5000/aim/backend:jenkins-84
+          image: 10.10.2.12:5000/aim/backend:jenkins-87
           imagePullPolicy: Always
           envFrom:
             - secretRef:
@@ -132,6 +142,10 @@ spec:
                   optional: true
             - name: ENABLE_MLOPS_FAULT_TEST
               value: "false"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1536Mi
           ports:
             - containerPort: 8000
           startupProbe:
@@ -156,8 +170,7 @@ spec:
               readOnly: true
       volumes:
         - name: storage
-          persistentVolumeClaim:
-            claimName: backend-storage
+          emptyDir: {}
         # [추가] kubectl로 직접 만든 ConfigMap backend-ca-bundle. optional: 없어도 백엔드는 뜸
         - name: ca-bundle
           configMap:

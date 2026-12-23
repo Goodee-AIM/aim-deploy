@@ -43,7 +43,7 @@ spec:
             requests:
               cpu: "50m"
               memory: "64Mi"
-          image: 10.10.2.12:5000/aim/frontend:jenkins-100
+          image: 10.10.2.12:5000/aim/frontend:jenkins-101
           imagePullPolicy: Always
           ports:
             - containerPort: 80

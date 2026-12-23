@@ -63,11 +63,13 @@ spec:
             - name: CORS_ORIGINS
               value: "https://aimw.duckdns.org"
             - name: DB_HOST
-              value: mysql
+              value: mysql-ha-secure.cnc-wearpoint.svc.cluster.local
             - name: DB_PORT
               value: "3306"
             - name: DB_SSL_ENABLED
-              value: "0"
+              value: "1"
+            - name: DB_SSL_CA
+              value: /etc/mysql-ha-ca/ca.pem
             - name: DB_NAME
               valueFrom:
                 secretKeyRef:
@@ -162,6 +164,9 @@ spec:
             timeoutSeconds: 10
             periodSeconds: 10
           volumeMounts:
+            - name: mysql-ha-ca
+              mountPath: /etc/mysql-ha-ca
+              readOnly: true
             - name: storage
               mountPath: /app/storage
             # [추가] CA 묶음
@@ -169,6 +174,9 @@ spec:
               mountPath: /etc/aim-ca
               readOnly: true
       volumes:
+        - name: mysql-ha-ca
+          configMap:
+            name: mysql-ha-secure-ca
         - name: storage
           emptyDir: {}
         # [추가] kubectl로 직접 만든 ConfigMap backend-ca-bundle. optional: 없어도 백엔드는 뜸

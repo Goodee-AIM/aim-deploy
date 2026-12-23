@@ -116,6 +116,22 @@ spec:
             # [추가] 기존 인증서 목록 + Keycloak 내부 CA를 합친 파일 (내부 8443 HTTPS 검증용)
             - name: SSL_CERT_FILE
               value: /etc/aim-ca/bundle.pem
+            - name: MLOPS_JENKINS_URL
+              value: "http://10.10.2.12:8080"
+            - name: MLOPS_JENKINS_USER
+              valueFrom:
+                secretKeyRef:
+                  name: aim-model-rollback-jenkins
+                  key: JENKINS_USER
+                  optional: true
+            - name: MLOPS_JENKINS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aim-model-rollback-jenkins
+                  key: JENKINS_TOKEN
+                  optional: true
+            - name: ENABLE_MLOPS_FAULT_TEST
+              value: "false"
           ports:
             - containerPort: 8000
           startupProbe:

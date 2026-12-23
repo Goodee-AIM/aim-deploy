@@ -141,7 +141,7 @@ spec:
                   key: JENKINS_TOKEN
                   optional: true
             - name: ENABLE_MLOPS_FAULT_TEST
-              value: "false"
+              value: "true"
           resources:
             requests:
               cpu: 250m

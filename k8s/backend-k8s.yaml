@@ -85,6 +85,12 @@ spec:
                 secretKeyRef:
                   name: mysql-secret
                   key: DB_PASSWORD
+            - name: LB_FAULT_CONTROL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: lb-fault-control
+                  key: token
+                  optional: true
             - name: IOT_FAULT_CONTROL_TOKEN
               valueFrom:
                 secretKeyRef:

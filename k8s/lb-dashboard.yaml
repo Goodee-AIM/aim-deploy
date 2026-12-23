@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lb-dashboard
+  namespace: cnc-wearpoint
+spec:
+  type: ClusterIP
+  selector:
+    app: lb-dashboard
+  ports:
+    - name: http
+      port: 8081
+      targetPort: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lb-dashboard
+  namespace: cnc-wearpoint
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lb-dashboard
+  template:
+    metadata:
+      labels:
+        app: lb-dashboard
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      initContainers:
+        - name: prepare-ssh
+          image: 10.10.2.12:5000/aim/lb-dashboard:manual-3cf8d82
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              if [ -s /ssh-source/id_key ] && [ -s /ssh-source/known_hosts ]; then
+                cp /ssh-source/id_key /ssh-runtime/id_key
+                cp /ssh-source/known_hosts /ssh-runtime/known_hosts
+                chmod 600 /ssh-runtime/id_key
+                chmod 600 /ssh-runtime/known_hosts
+              fi
+          volumeMounts:
+            - name: ssh-source
+              mountPath: /ssh-source
+              readOnly: true
+            - name: ssh-runtime
+              mountPath: /ssh-runtime
+      containers:
+        - name: lb-dashboard
+          image: 10.10.2.12:5000/aim/lb-dashboard:manual-3cf8d82
+          ports:
+            - containerPort: 8081
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: lb-nhn-credentials
+                optional: true
+          env:
+            - name: PROMETHEUS_URL
+              value: "http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090"
+            - name: AIM_INTERNAL_MODE
+              value: "1"
+            - name: AIM_ALLOW_CONTROL
+              value: "0"
+            - name: NHN_REGION
+              value: "KR1"
+            - name: NHN_LB_A_ID
+              value: "d8e2678f-9bc9-4a22-9d66-13fb2835faf2"
+            - name: NHN_LB_B_ID
+              value: "712b312c-43f9-428b-a1f5-e9e1b1813775"
+            - name: LB_SSH_USER
+              value: "rocky"
+            - name: LB_SSH_KEY
+              value: "/ssh-runtime/id_key"
+            - name: LB_SSH_KNOWN_HOSTS
+              value: "/ssh-runtime/known_hosts"
+            - name: LB_FAULT_CONTROL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: lb-fault-control
+                  key: token
+          volumeMounts:
+            - name: ssh-runtime
+              mountPath: /ssh-runtime
+              readOnly: true
+          readinessProbe:
+            tcpSocket:
+              port: 8081
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: ssh-source
+          secret:
+            secretName: lb-ssh
+            optional: true
+            defaultMode: 0440
+        - name: ssh-runtime
+          emptyDir:
+            medium: Memory

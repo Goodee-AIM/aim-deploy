@@ -73,7 +73,7 @@ spec:
             - name: AIM_INTERNAL_MODE
               value: "1"
             - name: AIM_ALLOW_CONTROL
-              value: "0"
+              value: "1"
             - name: NHN_REGION
               value: "KR1"
             - name: NHN_LB_A_ID

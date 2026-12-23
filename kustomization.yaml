@@ -10,6 +10,7 @@ resources:
   - k8s/frontend-k8s.yaml
   - k8s/http-route.yaml
   - k8s/iot-recovery-controller.yaml
+  - k8s/lb-dashboard.yaml
   - k8s/model-auto-rollback.yaml
 
 configMapGenerator:

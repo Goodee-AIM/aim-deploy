@@ -70,6 +70,8 @@ spec:
               value: "1"
             - name: DB_SSL_CA
               value: /etc/mysql-ha-ca/ca.pem
+            - name: WEAR_ALERT_MAIL_HOST
+              value: wear-alert-mailpit
             - name: DB_NAME
               valueFrom:
                 secretKeyRef:

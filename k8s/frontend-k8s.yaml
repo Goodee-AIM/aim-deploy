@@ -16,7 +16,12 @@ kind: Deployment
 metadata:
   name: frontend
 spec:
-  replicas: 1
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: frontend
@@ -25,8 +30,19 @@ spec:
       labels:
         app: frontend
     spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: frontend
+              topologyKey: kubernetes.io/hostname
       containers:
         - name: frontend
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
           image: 10.10.2.12:5000/aim/frontend:jenkins-84
           imagePullPolicy: Always
           ports:

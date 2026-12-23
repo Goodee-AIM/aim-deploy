@@ -128,6 +128,9 @@ spec:
             # [추가] 기존 인증서 목록 + Keycloak 내부 CA를 합친 파일 (내부 8443 HTTPS 검증용)
             - name: SSL_CERT_FILE
               value: /etc/aim-ca/bundle.pem
+            # DNS 이중화 화면에 보여 줄 상태 (조회만). DNS가 멈춰도 되도록 이름 대신 IP 사용
+            - name: DNS_MONITOR_URL
+              value: "http://10.10.2.60/api/state"
             - name: MLOPS_JENKINS_URL
               value: "http://10.10.2.12:8080"
             - name: MLOPS_JENKINS_USER

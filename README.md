@@ -1,13 +1,5 @@
 # AIM 공구 마모 진단 서비스 · 배포 저장소
 
-![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)
-![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white)
-![Jenkins](https://img.shields.io/badge/Jenkins-D24939?logo=jenkins&logoColor=white)
-![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)
-![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white)
-
 AIM은 CNC 가공 중에 모은 공구 사진과 센서 데이터를 AI로 분석해 **공구를 언제 바꿔야 하는지 알려주는 서비스**입니다.
 이 저장소에는 그 서비스를 Kubernetes에 배포하고, 문제가 생기면 되돌리는 설정이 코드로 들어 있습니다.
 
@@ -15,6 +7,17 @@ AIM은 CNC 가공 중에 모은 공구 사진과 센서 데이터를 AI로 분�
 
 ![공구 마모 모니터링 화면. 예측 마모량이 200µm를 넘어 위험으로 표시된 상태](docs/images/service-monitoring.png)
 <sub>시연 환경에서 촬영한 모니터링 화면</sub>
+
+## 기술 스택
+
+| 분야 | 기술 |
+|---|---|
+| **배포 자동화** | ![Gitea](https://img.shields.io/badge/Gitea-609926?logo=gitea&logoColor=white) ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?logo=jenkins&logoColor=white) ![SonarQube](https://img.shields.io/badge/SonarQube-126ED3?logo=sonarqubeserver&logoColor=white) ![Buildah](https://img.shields.io/badge/Buildah-B5651D) ![Zot](https://img.shields.io/badge/Zot-475569) ![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white) |
+| **인프라** | ![NHN Cloud](https://img.shields.io/badge/NHN_Cloud-125DE6) ![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white) ![CRI-O](https://img.shields.io/badge/CRI--O-0F6FA8) ![Podman](https://img.shields.io/badge/Podman-892CA0?logo=podman&logoColor=white) |
+| **모니터링** | ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white) ![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white) ![Alertmanager](https://img.shields.io/badge/Alertmanager-B91C1C) |
+| **네트워크 · 인증** | ![Envoy Gateway](https://img.shields.io/badge/Envoy_Gateway-AC6199?logo=envoyproxy&logoColor=white) ![Cilium](https://img.shields.io/badge/Cilium-F8C517?logo=cilium&logoColor=black) ![WireGuard](https://img.shields.io/badge/WireGuard-88171A?logo=wireguard&logoColor=white) ![BIND](https://img.shields.io/badge/BIND-1F6F8B) ![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white) ![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=white) |
+| **모델 운영** | ![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-005CED?logo=onnx&logoColor=white) |
+| **데이터 저장** | ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white) ![MinIO](https://img.shields.io/badge/MinIO-C72E49?logo=minio&logoColor=white) |
 
 ## 이 저장소에서 볼 만한 것
 

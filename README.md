@@ -8,17 +8,6 @@ AIM은 CNC 가공 중에 모은 공구 사진과 센서 데이터를 AI로 분�
 ![공구 마모 모니터링 화면. 예측 마모량이 200µm를 넘어 위험으로 표시된 상태](docs/images/service-monitoring.png)
 <sub>시연 환경에서 촬영한 모니터링 화면</sub>
 
-## 기술 스택
-
-| 분야 | 기술 |
-|---|---|
-| **배포 자동화** | ![Gitea](https://img.shields.io/badge/Gitea-609926?logo=gitea&logoColor=white) ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?logo=jenkins&logoColor=white) ![SonarQube](https://img.shields.io/badge/SonarQube-126ED3?logo=sonarqubeserver&logoColor=white) ![Buildah](https://img.shields.io/badge/Buildah-B5651D) ![Zot](https://img.shields.io/badge/Zot-475569) ![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?logo=argo&logoColor=white) |
-| **인프라** | ![NHN Cloud](https://img.shields.io/badge/NHN_Cloud-125DE6) ![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white) ![CRI-O](https://img.shields.io/badge/CRI--O-0F6FA8) ![Podman](https://img.shields.io/badge/Podman-892CA0?logo=podman&logoColor=white) |
-| **모니터링** | ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white) ![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white) ![Alertmanager](https://img.shields.io/badge/Alertmanager-B91C1C) |
-| **네트워크 · 인증** | ![Envoy Gateway](https://img.shields.io/badge/Envoy_Gateway-AC6199?logo=envoyproxy&logoColor=white) ![Cilium](https://img.shields.io/badge/Cilium-F8C517?logo=cilium&logoColor=black) ![WireGuard](https://img.shields.io/badge/WireGuard-88171A?logo=wireguard&logoColor=white) ![BIND](https://img.shields.io/badge/BIND-1F6F8B) ![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white) ![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=white) |
-| **모델 운영** | ![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-005CED?logo=onnx&logoColor=white) |
-| **데이터 저장** | ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white) ![MinIO](https://img.shields.io/badge/MinIO-C72E49?logo=minio&logoColor=white) |
-
 ## 이 저장소에서 볼 만한 것
 
 | 무엇을 | 결과 | 코드 |
@@ -29,6 +18,17 @@ AIM은 CNC 가공 중에 모은 공구 사진과 센서 데이터를 AI로 분�
 | **승인받은 사람만 쓰는 로그인** | 관리자가 승인해야 이용 가능, 운영 도구는 VPN 안에서만 접속 | [`auth/`](auth) |
 
 롤백 시간은 이 저장소의 Git 기록에서 `Model FAULT_TEST` 커밋과 바로 다음 `Model ROLLBACK` 커밋의 간격을 잰 값입니다. 롤백 커밋 뒤 새 Pod가 뜨는 시간은 들어 있지 않고, 첫 시험은 702초가 걸렸습니다.
+
+## 기술 스택
+
+| 분야 | 기술 |
+|---|---|
+| **배포 자동화** | ![Gitea](https://img.shields.io/badge/Gitea-2B3648?style=flat-square&logo=gitea&logoColor=86C440) ![Jenkins](https://img.shields.io/badge/Jenkins-2B3648?style=flat-square&logo=jenkins&logoColor=F0706A) ![SonarQube](https://img.shields.io/badge/SonarQube-2B3648?style=flat-square&logo=sonarqubeserver&logoColor=5AA9F5) ![Buildah](https://img.shields.io/badge/Buildah-2B3648?style=flat-square) ![Zot](https://img.shields.io/badge/Zot-2B3648?style=flat-square) ![Argo CD](https://img.shields.io/badge/Argo_CD-2B3648?style=flat-square&logo=argo&logoColor=FF9466) |
+| **인프라** | ![NHN Cloud](https://img.shields.io/badge/NHN_Cloud-2B3648?style=flat-square) ![Kubernetes](https://img.shields.io/badge/Kubernetes-2B3648?style=flat-square&logo=kubernetes&logoColor=6B9BFF) ![CRI-O](https://img.shields.io/badge/CRI--O-2B3648?style=flat-square) ![Podman](https://img.shields.io/badge/Podman-2B3648?style=flat-square&logo=podman&logoColor=C77DDB) |
+| **모니터링** | ![Prometheus](https://img.shields.io/badge/Prometheus-2B3648?style=flat-square&logo=prometheus&logoColor=FF7A4D) ![Grafana](https://img.shields.io/badge/Grafana-2B3648?style=flat-square&logo=grafana&logoColor=FF9640) ![Alertmanager](https://img.shields.io/badge/Alertmanager-2B3648?style=flat-square) |
+| **네트워크 · 인증** | ![Envoy Gateway](https://img.shields.io/badge/Envoy_Gateway-2B3648?style=flat-square&logo=envoyproxy&logoColor=D48AC2) ![Cilium](https://img.shields.io/badge/Cilium-2B3648?style=flat-square&logo=cilium&logoColor=F8C517) ![WireGuard](https://img.shields.io/badge/WireGuard-2B3648?style=flat-square&logo=wireguard&logoColor=F0666A) ![BIND](https://img.shields.io/badge/BIND-2B3648?style=flat-square) ![Nginx](https://img.shields.io/badge/Nginx-2B3648?style=flat-square&logo=nginx&logoColor=22C55E) ![Keycloak](https://img.shields.io/badge/Keycloak-2B3648?style=flat-square&logo=keycloak&logoColor=E5E7EB) |
+| **모델 운영** | ![MLflow](https://img.shields.io/badge/MLflow-2B3648?style=flat-square&logo=mlflow&logoColor=38BDF8) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-2B3648?style=flat-square&logo=onnx&logoColor=60A5FA) |
+| **데이터 저장** | ![MySQL](https://img.shields.io/badge/MySQL-2B3648?style=flat-square&logo=mysql&logoColor=6FB1DC) ![MinIO](https://img.shields.io/badge/MinIO-2B3648?style=flat-square&logo=minio&logoColor=F0637C) |
 
 ## 배포는 이렇게 흘러갑니다
 
